@@ -1,13 +1,15 @@
+
 import { createClient } from "@supabase/supabase-js";
-import type { Database } from "@/lib/database.types";
 
 /**
  * Client ฝั่ง browser ที่ใช้ anon key
- * → ถูกจำกัดสิทธิ์ด้วย RLS (อ่านเมนูได้ / subscribe realtime ได้)
  *
- * ใช้ตอนต้องการ realtime ฝั่ง client เช่น จอครัวคอยฟังออเดอร์ใหม่
+ * ใส่ fallback ไว้กัน build พังตอน prerender ถ้า env ยังไม่ถูก inline
+ * (ค่าจริงจาก NEXT_PUBLIC_* จะถูกแทนที่ตอน build เมื่อ env ถูกตั้งถูกต้อง)
  */
-export const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+const url =
+  process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder.supabase.co";
+const anonKey =
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "placeholder-anon-key";
+
+export const supabase = createClient(url, anonKey);
