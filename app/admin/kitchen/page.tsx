@@ -123,21 +123,6 @@ export default function KitchenPage() {
 
   return (
     <main className="min-h-dvh bg-stone-100">
-      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-stone-200 bg-white px-5 py-3">
-        <div className="flex items-center gap-2">
-          <h1 className="text-lg font-semibold text-stone-900">ครัว · มีไรกิน</h1>
-          <span className="flex items-center gap-1.5 text-xs text-stone-400">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            เรียลไทม์
-          </span>
-        </div>
-        <button
-          onClick={logout}
-          className="text-sm text-stone-500 hover:text-stone-800"
-        >
-          ออกจากระบบ
-        </button>
-      </header>
 
       <div className="p-4">
         {orders.length === 0 ? (
