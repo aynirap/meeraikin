@@ -7,7 +7,7 @@ import { supabase } from "@/lib/supabase/client";
 
 const NAV = [
   { href: "/admin/kitchen", label: "ออเดอร์" },
-  { href: "/admin/bills", label: "ปิดบิล" },     // ← เพิ่มบรรทัดนี้
+  { href: "/admin/bills", label: "บิล" },     // ← เพิ่มบรรทัดนี้
   { href: "/admin/menu", label: "เมนู" },
   { href: "/admin/tables", label: "QR โต๊ะ" },
 ];

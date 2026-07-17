@@ -139,9 +139,6 @@ export default function BillsPage() {
   return (
     <main className="min-h-dvh bg-stone-100">
       <div className="mx-auto max-w-3xl p-5">
-        <h1 className="mb-4 text-lg font-semibold text-stone-900">
-          ปิดบิล · โต๊ะที่เปิดอยู่
-        </h1>
 
         {sessions.length === 0 ? (
           <div className="flex min-h-[50vh] flex-col items-center justify-center text-center text-stone-400">
