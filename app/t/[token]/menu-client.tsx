@@ -1,0 +1,185 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import type { Category, MenuItem } from "@/lib/types";
+import { placeOrder } from "./actions";
+
+type GroupedCategory = Category & { items: MenuItem[] };
+
+type Props = {
+  token: string;
+  tableNumber: number;
+  grouped: GroupedCategory[];
+};
+
+const baht = (n: number) => `฿${Number(n).toLocaleString("th-TH")}`;
+
+export default function MenuClient({ token, tableNumber, grouped }: Props) {
+  // ตะกร้า: เก็บ { itemId: จำนวน }
+  const [cart, setCart] = useState<Record<string, number>>({});
+  const [isPending, startTransition] = useTransition();
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // แผนที่ไว้ค้นราคาเร็วๆ
+  const allItems = grouped.flatMap((g) => g.items);
+  const itemById = new Map(allItems.map((i) => [i.id, i]));
+
+  const setQty = (id: string, qty: number) =>
+    setCart((c) => {
+      const next = { ...c };
+      if (qty <= 0) delete next[id];
+      else next[id] = qty;
+      return next;
+    });
+
+  const entries = Object.entries(cart);
+  const totalCount = entries.reduce((s, [, q]) => s + q, 0);
+  const totalPrice = entries.reduce((s, [id, q]) => {
+    const item = itemById.get(id);
+    return s + (item ? item.price * q : 0);
+  }, 0);
+
+  const submit = () => {
+    setError(null);
+    const lines = entries.map(([id, q]) => ({ menu_item_id: id, quantity: q }));
+    startTransition(async () => {
+      const res = await placeOrder(token, lines);
+      if (res.ok) {
+        setCart({});
+        setDone(true);
+      } else {
+        setError(res.error);
+      }
+    });
+  };
+
+  // ---------- หน้าสำเร็จ ----------
+  if (done) {
+    return (
+      <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-stone-50 px-8 text-center">
+        <p className="text-5xl">🎉</p>
+        <h1 className="text-xl font-semibold text-stone-800">ส่งออเดอร์แล้ว!</h1>
+        <p className="text-sm text-stone-500">
+          ครัวกำลังเตรียมอาหารให้ โต๊ะ {tableNumber} รอสักครู่นะครับ
+        </p>
+        <button
+          onClick={() => setDone(false)}
+          className="mt-2 rounded-full bg-emerald-700 px-6 py-2.5 text-sm font-medium text-emerald-50 active:bg-emerald-800"
+        >
+          สั่งเพิ่ม
+        </button>
+      </main>
+    );
+  }
+
+  // ---------- หน้าเมนู ----------
+  return (
+    <main className="min-h-dvh bg-stone-50 pb-28 text-stone-900">
+      <header className="sticky top-0 z-10 border-b border-stone-200 bg-stone-50/90 backdrop-blur">
+        <div className="mx-auto flex max-w-lg items-baseline justify-between px-5 py-4">
+          <h1 className="text-xl font-semibold tracking-tight">มีไรกิน</h1>
+          <span className="rounded-full bg-emerald-700 px-3 py-1 text-sm font-medium text-emerald-50">
+            โต๊ะ {tableNumber}
+          </span>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-lg px-5">
+        {grouped.length === 0 && (
+          <p className="py-20 text-center text-sm text-stone-400">
+            ตอนนี้ยังไม่มีเมนูพร้อมขาย
+          </p>
+        )}
+
+        {grouped.map((cat) => (
+          <section key={cat.id} className="pt-8">
+            <h2 className="mb-1 flex items-center gap-3 text-xs font-semibold uppercase tracking-widest text-emerald-800">
+              {cat.name}
+              <span className="h-px flex-1 bg-stone-200" />
+            </h2>
+
+            <ul>
+              {cat.items.map((item) => {
+                const qty = cart[item.id] ?? 0;
+                return (
+                  <li
+                    key={item.id}
+                    className="flex items-start justify-between gap-4 border-b border-stone-100 py-4"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-medium text-stone-900">{item.name}</p>
+                      {item.description && (
+                        <p className="mt-0.5 text-sm text-stone-500">
+                          {item.description}
+                        </p>
+                      )}
+                      <p className="mt-1 text-sm font-semibold text-emerald-800">
+                        {baht(item.price)}
+                      </p>
+                    </div>
+
+                    {/* ปุ่มเพิ่ม/ลด */}
+                    {qty === 0 ? (
+                      <button
+                        onClick={() => setQty(item.id, 1)}
+                        aria-label={`เพิ่ม ${item.name}`}
+                        className="mt-1 h-9 w-9 shrink-0 rounded-full border border-emerald-700 text-lg font-semibold text-emerald-700 active:bg-emerald-50"
+                      >
+                        +
+                      </button>
+                    ) : (
+                      <div className="mt-1 flex shrink-0 items-center gap-3">
+                        <button
+                          onClick={() => setQty(item.id, qty - 1)}
+                          aria-label={`ลด ${item.name}`}
+                          className="h-9 w-9 rounded-full border border-stone-300 text-lg font-semibold text-stone-600 active:bg-stone-100"
+                        >
+                          −
+                        </button>
+                        <span className="w-5 text-center font-semibold tabular-nums">
+                          {qty}
+                        </span>
+                        <button
+                          onClick={() => setQty(item.id, qty + 1)}
+                          aria-label={`เพิ่ม ${item.name}`}
+                          className="h-9 w-9 rounded-full bg-emerald-700 text-lg font-semibold text-emerald-50 active:bg-emerald-800"
+                        >
+                          +
+                        </button>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
+
+      {/* แถบตะกร้าด้านล่าง — โผล่เมื่อมีของในตะกร้า */}
+      {totalCount > 0 && (
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-stone-200 bg-white/95 backdrop-blur">
+          <div className="mx-auto max-w-lg px-5 py-3">
+            {error && (
+              <p className="mb-2 text-center text-sm text-red-600">{error}</p>
+            )}
+            <button
+              onClick={submit}
+              disabled={isPending}
+              className="flex w-full items-center justify-between rounded-xl bg-emerald-700 px-5 py-3.5 font-semibold text-emerald-50 active:bg-emerald-800 disabled:opacity-60"
+            >
+              <span className="flex items-center gap-2">
+                <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-sm tabular-nums">
+                  {totalCount}
+                </span>
+                {isPending ? "กำลังส่ง..." : "สั่งอาหาร"}
+              </span>
+              <span className="tabular-nums">{baht(totalPrice)}</span>
+            </button>
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}
