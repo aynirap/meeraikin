@@ -106,28 +106,28 @@ export default function MenuAdminPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center text-stone-400">
+      <div className="flex min-h-[60vh] items-center justify-center text-muted">
         กำลังโหลด...
       </div>
     );
   }
 
   return (
-    <main className="min-h-dvh bg-stone-100">
-      <div className="mx-auto max-w-3xl p-5">
+    <main className="mx-auto max-w-3xl p-5">
+      <div>
         {/* toolbar */}
         <div className="mb-5 flex items-center justify-between">
-          <h1 className="text-lg font-semibold text-stone-900">จัดการเมนู</h1>
+          <h1 className="font-display text-xl">จัดการเมนู</h1>
           <div className="flex gap-2">
             <button
               onClick={() => setShowCatInput((s) => !s)}
-              className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-medium text-stone-700 active:bg-stone-50"
+              className="rounded-full border-2 border-ink bg-paper px-4 py-2 font-display text-sm shadow-ink-sm active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
             >
               + หมวด
             </button>
             <button
               onClick={() => setForm(emptyForm(categories[0]?.id ?? ""))}
-              className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-medium text-emerald-50 active:bg-emerald-800"
+              className="rounded-full border-2 border-ink bg-accent px-4 py-2 font-display text-sm text-paper shadow-ink-sm active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
             >
               + เพิ่มเมนู
             </button>
@@ -136,17 +136,17 @@ export default function MenuAdminPage() {
 
         {/* เพิ่มหมวด */}
         {showCatInput && (
-          <div className="mb-5 flex gap-2 rounded-xl border border-stone-200 bg-white p-3">
+          <div className="mb-5 flex gap-2 rounded-2xl border-2 border-ink/15 bg-paper p-3">
             <input
               value={newCat}
               onChange={(e) => setNewCat(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && addCategory()}
               placeholder="ชื่อหมวดใหม่"
-              className="flex-1 rounded-lg border border-stone-300 px-3 py-2 outline-none focus:border-emerald-600"
+              className="flex-1 rounded-xl border-2 border-line bg-cream px-3 py-2 outline-none focus:border-accent"
             />
             <button
               onClick={addCategory}
-              className="rounded-lg bg-emerald-700 px-4 text-sm font-medium text-emerald-50 active:bg-emerald-800"
+              className="rounded-xl border-2 border-ink bg-accent px-5 font-display text-sm text-paper active:opacity-80"
             >
               เพิ่ม
             </button>
@@ -158,38 +158,38 @@ export default function MenuAdminPage() {
           const catItems = items.filter((i) => i.category_id === cat.id);
           return (
             <section key={cat.id} className="mb-6">
-              <h2 className="mb-2 text-xs font-semibold uppercase tracking-widest text-emerald-800">
+              <h2 className="mb-2 font-display text-sm text-muted">
                 {cat.name}
               </h2>
-              <div className="overflow-hidden rounded-xl border border-stone-200 bg-white">
+              <div className="overflow-hidden rounded-2xl border-2 border-ink/15 bg-paper">
                 {catItems.length === 0 && (
-                  <p className="px-4 py-4 text-sm text-stone-400">
+                  <p className="px-4 py-4 text-sm text-muted">
                     ยังไม่มีเมนูในหมวดนี้
                   </p>
                 )}
                 {catItems.map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-center gap-3 border-b border-stone-100 px-4 py-3 last:border-0"
+                    className="flex items-center gap-3 border-b-2 border-line px-4 py-3 last:border-0"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
                         <p
                           className={`font-medium ${
                             item.is_available
-                              ? "text-stone-900"
-                              : "text-stone-400 line-through"
+                              ? "text-ink"
+                              : "text-muted line-through"
                           }`}
                         >
                           {item.name}
                         </p>
                         {!item.is_available && (
-                          <span className="rounded bg-stone-200 px-1.5 py-0.5 text-xs text-stone-500">
+                          <span className="rounded-full border border-ink/20 px-2 py-0.5 text-xs text-muted">
                             หมด
                           </span>
                         )}
                       </div>
-                      <p className="text-sm text-emerald-800">
+                      <p className="font-display text-sm text-accent">
                         {baht(item.price)}
                       </p>
                     </div>
@@ -197,14 +197,14 @@ export default function MenuAdminPage() {
                     {/* สลับมี/หมด */}
                     <button
                       onClick={() => toggleAvailable(item)}
-                      className={`relative h-6 w-11 shrink-0 rounded-full transition ${
-                        item.is_available ? "bg-emerald-600" : "bg-stone-300"
+                      className={`relative h-6 w-11 shrink-0 rounded-full border-2 border-ink transition ${
+                        item.is_available ? "bg-accent" : "bg-line"
                       }`}
                       aria-label="สลับสถานะมีขาย"
                     >
                       <span
-                        className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition ${
-                          item.is_available ? "left-[22px]" : "left-0.5"
+                        className={`absolute top-[1px] h-4 w-4 rounded-full border-2 border-ink bg-paper transition ${
+                          item.is_available ? "left-[24px]" : "left-[2px]"
                         }`}
                       />
                     </button>
@@ -221,13 +221,13 @@ export default function MenuAdminPage() {
                           is_available: item.is_available,
                         })
                       }
-                      className="shrink-0 text-sm text-stone-500 hover:text-stone-900"
+                      className="shrink-0 text-sm text-muted hover:text-ink"
                     >
                       แก้ไข
                     </button>
                     <button
                       onClick={() => remove(item)}
-                      className="shrink-0 text-sm text-red-500 hover:text-red-700"
+                      className="shrink-0 text-sm text-accent hover:opacity-70"
                     >
                       ลบ
                     </button>
@@ -241,9 +241,9 @@ export default function MenuAdminPage() {
 
       {/* Modal เพิ่ม/แก้ไขเมนู */}
       {form && (
-        <div className="fixed inset-0 z-30 flex items-end justify-center bg-black/40 sm:items-center">
-          <div className="w-full max-w-md rounded-t-2xl bg-white p-5 sm:rounded-2xl">
-            <h3 className="mb-4 text-lg font-semibold text-stone-900">
+        <div className="fixed inset-0 z-30 flex items-end justify-center bg-ink/40 sm:items-center">
+          <div className="w-full max-w-md rounded-t-3xl border-t-2 border-ink bg-cream p-5 sm:rounded-3xl sm:border-2">
+            <h3 className="mb-4 font-display text-lg">
               {form.id ? "แก้ไขเมนู" : "เพิ่มเมนูใหม่"}
             </h3>
 
@@ -252,7 +252,7 @@ export default function MenuAdminPage() {
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="ชื่อเมนู *"
-                className="w-full rounded-lg border border-stone-300 px-3 py-2.5 outline-none focus:border-emerald-600"
+                className="w-full rounded-xl border-2 border-line bg-paper px-3 py-2.5 outline-none focus:border-accent"
               />
               <div className="flex gap-3">
                 <select
@@ -260,7 +260,7 @@ export default function MenuAdminPage() {
                   onChange={(e) =>
                     setForm({ ...form, category_id: e.target.value })
                   }
-                  className="flex-1 rounded-lg border border-stone-300 px-3 py-2.5 outline-none focus:border-emerald-600"
+                  className="flex-1 rounded-xl border-2 border-line bg-paper px-3 py-2.5 outline-none focus:border-accent"
                 >
                   {categories.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -273,7 +273,7 @@ export default function MenuAdminPage() {
                   onChange={(e) => setForm({ ...form, price: e.target.value })}
                   inputMode="decimal"
                   placeholder="ราคา *"
-                  className="w-28 rounded-lg border border-stone-300 px-3 py-2.5 outline-none focus:border-emerald-600"
+                  className="w-28 rounded-xl border-2 border-line bg-paper px-3 py-2.5 outline-none focus:border-accent"
                 />
               </div>
               <textarea
@@ -283,7 +283,7 @@ export default function MenuAdminPage() {
                 }
                 placeholder="รายละเอียด (ถ้ามี)"
                 rows={2}
-                className="w-full rounded-lg border border-stone-300 px-3 py-2.5 outline-none focus:border-emerald-600"
+                className="w-full rounded-xl border-2 border-line bg-paper px-3 py-2.5 outline-none focus:border-accent"
               />
               <input
                 value={form.image_url}
@@ -291,16 +291,16 @@ export default function MenuAdminPage() {
                   setForm({ ...form, image_url: e.target.value })
                 }
                 placeholder="ลิงก์รูป (ถ้ามี)"
-                className="w-full rounded-lg border border-stone-300 px-3 py-2.5 outline-none focus:border-emerald-600"
+                className="w-full rounded-xl border-2 border-line bg-paper px-3 py-2.5 outline-none focus:border-accent"
               />
-              <label className="flex items-center gap-2 text-sm text-stone-700">
+              <label className="flex items-center gap-2 text-sm text-ink">
                 <input
                   type="checkbox"
                   checked={form.is_available}
                   onChange={(e) =>
                     setForm({ ...form, is_available: e.target.checked })
                   }
-                  className="h-4 w-4 accent-emerald-600"
+                  className="h-4 w-4 accent-[#e4572e]"
                 />
                 มีขาย
               </label>
@@ -309,14 +309,14 @@ export default function MenuAdminPage() {
             <div className="mt-5 flex gap-3">
               <button
                 onClick={() => setForm(null)}
-                className="flex-1 rounded-lg border border-stone-300 py-2.5 font-medium text-stone-600 active:bg-stone-50"
+                className="flex-1 rounded-2xl border-2 border-ink/20 bg-paper py-2.5 font-display text-muted"
               >
                 ยกเลิก
               </button>
               <button
                 onClick={save}
                 disabled={saving || !form.name.trim() || !form.price}
-                className="flex-1 rounded-lg bg-emerald-700 py-2.5 font-medium text-emerald-50 active:bg-emerald-800 disabled:opacity-60"
+                className="flex-1 rounded-2xl border-2 border-ink bg-accent py-2.5 font-display text-paper shadow-ink-sm active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-60"
               >
                 {saving ? "กำลังบันทึก..." : "บันทึก"}
               </button>

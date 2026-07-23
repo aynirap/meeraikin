@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
@@ -27,21 +28,28 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-stone-100 px-6">
+    <main className="flex min-h-dvh items-center justify-center bg-cream px-6">
       <div className="w-full max-w-sm">
-        <div className="mb-6 text-center">
-          <h1 className="text-2xl font-semibold text-stone-900">มีไรกิน</h1>
-          <p className="mt-1 text-sm text-stone-500">เข้าสู่ระบบพนักงาน</p>
+        <div className="mb-6 flex flex-col items-center text-center">
+          <Image
+            src="/logo.png"
+            alt="มีไรกิน"
+            width={150}
+            height={165}
+            className="w-28"
+            priority
+          />
+          <p className="mt-2 font-display text-muted">เข้าสู่ระบบพนักงาน</p>
         </div>
 
-        <div className="space-y-3 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+        <div className="space-y-3 rounded-3xl border-2 border-ink bg-paper p-6 shadow-ink">
           <input
             type="email"
             inputMode="email"
             placeholder="อีเมล"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-lg border border-stone-300 px-4 py-3 text-stone-900 outline-none focus:border-emerald-600"
+            className="w-full rounded-xl border-2 border-line bg-cream px-4 py-3 outline-none focus:border-accent"
           />
           <input
             type="password"
@@ -49,15 +57,15 @@ export default function LoginPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && submit()}
-            className="w-full rounded-lg border border-stone-300 px-4 py-3 text-stone-900 outline-none focus:border-emerald-600"
+            className="w-full rounded-xl border-2 border-line bg-cream px-4 py-3 outline-none focus:border-accent"
           />
 
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className="text-sm text-accent">{error}</p>}
 
           <button
             onClick={submit}
             disabled={loading || !email || !password}
-            className="w-full rounded-lg bg-emerald-700 py-3 font-semibold text-emerald-50 active:bg-emerald-800 disabled:opacity-60"
+            className="w-full rounded-2xl border-2 border-ink bg-accent py-3 font-display text-paper shadow-ink-sm active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-60"
           >
             {loading ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบ"}
           </button>
